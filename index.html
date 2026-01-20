@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>THE TIC-TAC TOE 👑 ULTIMATE PREMIUM</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #1C053B 0%, #050E1A 100%); 
+            background-attachment: fixed;
+            font-family: 'Montserrat', sans-serif;
+            color: #E0E0E0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- UI SCALING FIX --- */
+        h1 {
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 1.8em; /* Ukuran lebih pas */
+            font-weight: 900;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 90%;
+            max-width: 320px;
+        }
+
+        .main-button {
+            padding: 12px 20px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            background-color: #3A0D5B;
+            color: #FFD700;
+            font-weight: 700;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .main-button:hover { transform: scale(1.02); background-color: #551D83; }
+
+        /* --- SHOP & SKIN FIX --- */
+        #shop-view { display: none; width: 95%; max-width: 400px; padding: 10px; }
+        .skin-card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid #6D4C8C;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .skin-info h3 { margin: 0; color: #FFD700; font-size: 1em; }
+        .skin-info p { margin: 2px 0 0; font-size: 0.75em; color: #bbb; }
+        
+        .buy-btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            background: #FFD700;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.85em;
+            cursor: pointer;
+            min-width: 80px;
+        }
+        .buy-btn.equipped { background: #2196F3; color: #fff; }
+
+        /* --- SKIN EFFECTS --- */
+        @keyframes rgb-anim {
+            0% {color: red;} 15% {color: yellow;} 30% {color: green;} 
+            45% {color: cyan;} 60% {color: blue;} 75% {color: purple;} 100% {color: red;}
+        }
+        .skin-glow { text-shadow: 0 0 15px #00FFFF !important; color: #fff !important; }
+        .skin-gold { color: #FFD700 !important; text-shadow: 0 0 8px #B8860B !important; }
+        .skin-light { color: #FFFFFF !important; text-shadow: 0 0 10px #FFF !important; }
+        .skin-rgb { animation: rgb-anim 0.5s infinite linear !important; }
+        .skin-dark { color: #000000 !important; -webkit-text-stroke: 1px #555; text-shadow: none !important; }
+
+        /* --- GAME VIEW FIX --- */
+        .view-container { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        #score-container { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+        #score-display {
+            font-size: 1.2em; font-weight: 900; color: #FFD700; 
+            padding: 8px 15px; border: 2px solid #FFD700; border-radius: 12px; background: rgba(0,0,0,0.5);
+        }
+        #btn-open-shop { background: #FFD700; border: none; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: 900; }
+
+        #board { display: grid; gap: 8px; padding: 15px; background: rgba(10, 28, 44, 0.8); border-radius: 20px; border: 2px solid #6D4C8C; }
+        .cell {
+            background: #4A0E6E; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border-radius: 12px; border: 2px solid #FFD700; 
+            color: #FFD700; font-weight: 900; transition: 0.1s;
+        }
+        .size-3x3 { width: 80px; height: 80px; font-size: 2.5em; }
+        .size-4x4 { width: 65px; height: 65px; font-size: 2em; }
+        
+        #status { margin-top: 15px; font-size: 1.2em; color: #FFD700; font-weight: bold; }
+        #reset-button { margin-top: 10px; width: 60px; height: 60px; border-radius: 50%; background: #7B0000; border: 2px solid #FFD700; color: white; font-size: 1.5em; cursor: pointer; }
+        .back-btn { margin-top: 15px; background: #1A3C4D; color: #fff; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div id="start-view" class="view-container">
+        <h1>THE TIC-TAC TOE 👑</h1>
+        <div id="score-container">
+            <div id="score-display">SKORS: 0💠</div>
+            <button id="btn-open-shop">🛒 SHOP</button>
+        </div>
+        <div class="button-group">
+            <button data-mode="VsAI" class="main-button mode-btn">VS-AI MODE</button>
+            <button data-mode="PvP" class="main-button mode-btn">1VS1 MODE</button>
+        </div>
+    </div>
+
+    <div id="shop-view" class="view-container">
+        <h1>SKIN SHOP 🛍️</h1>
+        <div id="skin-list" style="width: 100%;"></div>
+        <button class="back-btn" onclick="showView('start')">← KEMBALI</button>
+    </div>
+
+    <div id="mode-view" class="view-container" style="display:none">
+        <h1 id="mode-title">PILIH PAPAN</h1>
+        <div class="button-group">
+            <button data-size="3" class="main-button size-btn">3x3 Papan</button>
+            <button data-size="4" class="main-button size-btn">4x4BLOCK Papan</button>
+        </div>
+        <button class="back-btn" onclick="showView('start')">← KEMBALI</button>
+    </div>
+
+    <div id="level-view" class="view-container" style="display:none">
+        <h1>LEVEL AI 🔥</h1>
+        <div class="button-group">
+            <button data-level="easy" class="main-button lv-btn">AI-EASY</button>
+            <button data-level="medium" class="main-button lv-btn">AI-MEDIUM</button>
+            <button data-level="hard" class="main-button lv-btn">AI-HARD</button>
+            <button data-level="extreme" class="main-button lv-btn">AI-EXTREME</button>
+        </div>
+        <button class="back-btn" onclick="showView('mode')">← KEMBALI</button>
+    </div>
+
+    <div id="game-view" class="view-container" style="display:none">
+        <h1 id="game-title" style="font-size: 1.2em;">TIC-TAC TOE</h1>
+        <div id="board"></div>
+        <div id="status">GILIRAN: X</div>
+        <button id="reset-button">🔄</button> 
+        <button class="back-btn" onclick="showView('start')">← MENU UTAMA</button>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        let totalScore = parseInt(localStorage.getItem('tictactoeScore')) || 0;
+        let ownedSkins = JSON.parse(localStorage.getItem('tictactoeOwnedSkins')) || { 'default': Infinity };
+        let equippedSkin = localStorage.getItem('tictactoeEquipped') || 'default';
+        let gameActive = true, currentPlayer = "X", gameState = [], gameMode = '', aiLevel = '', boardSize = 3;
+
+        const SKINS = [
+            { id: 'default', name: 'Default', price: 0, desc: 'Original look', class: '' },
+            { id: 'glow', name: 'Glow Skin', price: 5000, desc: 'Cerah Berkilau', class: 'skin-glow' },
+            { id: 'gold', name: 'Gold Skin', price: 8500, desc: 'Premium Emas (Disc.)', class: 'skin-gold' },
+            { id: 'light', name: 'Light Skin', price: 10000, desc: 'Putih Terang', class: 'skin-light' },
+            { id: 'rgb', name: 'Rainbow RGB', price: 5500, desc: 'Animasi Warna', class: 'skin-rgb' },
+            { id: 'dark', name: 'Black Mamba', price: 10000, desc: 'Hitam Pekat', class: 'skin-dark' }
+        ];
+
+        // --- CORE FUNCTIONS ---
+        function showView(viewID) {
+            document.querySelectorAll('.view-container').forEach(v => v.style.display = 'none');
+            const target = (viewID === 'mode') ? 'mode-view' : (viewID === 'level') ? 'level-view' : (viewID === 'game') ? 'game-view' : (viewID === 'shop') ? 'shop-view' : 'start-view';
+            document.getElementById(target).style.display = 'flex';
+            if(viewID === 'start') updateScore();
+            if(viewID === 'shop') renderShop();
+            checkExpirations();
+        }
+
+        function updateScore() {
+            document.getElementById('score-display').textContent = `SKORS: ${totalScore.toLocaleString('id-ID')}💠`;
+            localStorage.setItem('tictactoeScore', totalScore);
+        }
+
+        function checkExpirations() {
+            const now = Date.now();
+            let changed = false;
+            for(let id in ownedSkins) {
+                if(id !== 'default' && ownedSkins[id] < now) {
+                    delete ownedSkins[id];
+                    if(equippedSkin === id) equippedSkin = 'default';
+                    changed = true;
+                }
+            }
+            if(changed) {
+                localStorage.setItem('tictactoeOwnedSkins', JSON.stringify(ownedSkins));
+                localStorage.setItem('tictactoeEquipped', equippedSkin);
+            }
+        }
+
+        // --- SHOP SYSTEM ---
+        function renderShop() {
+            const list = document.getElementById('skin-list');
+            list.innerHTML = '';
+            const now = Date.now();
+            SKINS.forEach(skin => {
+                const isOwned = ownedSkins[skin.id] && (ownedSkins[skin.id] > now);
+                const isEquipped = equippedSkin === skin.id;
+                const card = document.createElement('div');
+                card.className = 'skin-card';
+                card.innerHTML = `
+                    <div class="skin-info">
+                        <h3>${skin.name}</h3>
+                        <p>${skin.price > 0 ? skin.price + '💠' : 'Gratis'}</p>
+                    </div>
+                    <button class="buy-btn ${isEquipped ? 'equipped' : ''}" onclick="buySkin('${skin.id}', ${skin.price})">
+                        ${isEquipped ? 'DIPAKAI' : (isOwned ? 'PAKAI' : 'BELI')}
+                    </button>`;
+                list.appendChild(card);
+            });
+        }
+
+        function buySkin(id, price) {
+            const now = Date.now();
+            if(ownedSkins[id] && ownedSkins[id] > now) {
+                equippedSkin = id;
+            } else {
+                if(totalScore >= price) {
+                    totalScore -= price;
+                    ownedSkins[id] = now + (36 * 60 * 60 * 1000);
+                    equippedSkin = id;
+                    updateScore();
+                } else { alert("Skor kurang!"); return; }
+            }
+            localStorage.setItem('tictactoeOwnedSkins', JSON.stringify(ownedSkins));
+            localStorage.setItem('tictactoeEquipped', equippedSkin);
+            renderShop();
+        }
+
+        // --- GAMEPLAY ENGINE ---
+        function handleGameSetup() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+            boardEl.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+            gameState = Array(boardSize * boardSize).fill("");
+            gameActive = true; currentPlayer = "X";
+            document.getElementById('status').textContent = "GILIRAN: X";
+            
+            const skinClass = SKINS.find(s => s.id === equippedSkin).class;
+            for(let i=0; i < boardSize*boardSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = `cell size-${boardSize}x3`;
+                if(boardSize === 4) cell.className = `cell size-4x4`;
+                cell.onclick = () => {
+                    if(!gameActive || gameState[i] !== "" || (gameMode==='VsAI' && currentPlayer==='O')) return;
+                    makeMove(i, cell, skinClass);
+                };
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function makeMove(i, cell, sClass) {
+            gameState[i] = currentPlayer;
+            cell.textContent = currentPlayer;
+            if(sClass) cell.classList.add(sClass);
+            validateGame();
+        }
+
+        function validateGame() {
+            const wins = (boardSize === 3) ? [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]] : 
+                         [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+            
+            let won = false;
+            for(let condition of wins) {
+                if(condition.every(idx => gameState[idx] === currentPlayer)) {
+                    won = true;
+                    condition.forEach(idx => document.getElementById('board').children[idx].style.background = "#FFD700");
+                    break;
+                }
+            }
+
+            if(won) {
+                gameActive = false;
+                if(gameMode === 'VsAI') {
+                    if(currentPlayer === "X") {
+                        if(aiLevel === 'hard') totalScore += 25000;
+                        else if(aiLevel === 'extreme') totalScore += 50000;
+                        else totalScore += 100;
+                        document.getElementById('status').textContent = "PLAYER WIN! 🏆";
+                    } else {
+                        if(aiLevel === 'hard') totalScore += 100;
+                        else if(aiLevel === 'extreme') totalScore += 10000;
+                        document.getElementById('status').textContent = "AI WIN! 🏅";
+                    }
+                } else {
+                    totalScore += (currentPlayer === "X" ? 25 : 10);
+                    document.getElementById('status').textContent = `P${currentPlayer} WIN!`;
+                }
+                updateScore();
+                return;
+            }
+
+            if(!gameState.includes("")) { document.getElementById('status').textContent = "SERI! ⛔"; gameActive = false; return; }
+
+            currentPlayer = (currentPlayer === "X") ? "O" : "X";
+            document.getElementById('status').textContent = `GILIRAN: ${currentPlayer}`;
+            if(gameActive && gameMode === 'VsAI' && currentPlayer === "O") setTimeout(aiAction, 500);
+        }
+
+        function aiAction() {
+            const move = getBestMove(gameState, aiLevel);
+            const skinClass = SKINS.find(s => s.id === equippedSkin).class;
+            if(move !== undefined) makeMove(move, document.getElementById('board').children[move], skinClass);
+        }
+
+        // --- AI LOGIC (ORIGINAL NO CHANGE) ---
+        function getBestMove(board, lv) {
+            const empties = board.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            if(lv === 'easy') return empties[Math.floor(Math.random() * empties.length)];
+            for(let i of empties) { let b = [...board]; b[i] = "O"; if(checkWin(b, "O")) return i; }
+            for(let i of empties) { let b = [...board]; b[i] = "X"; if(checkWin(b, "X")) return i; }
+            if(lv === 'extreme' && boardSize === 3) return minimax(board, "O").index;
+            const strat = boardSize === 3 ? [4,0,2,6,8] : [0,3,5,6,9,10,12,15];
+            for(let s of strat) if(empties.includes(s)) return s;
+            return empties[Math.floor(Math.random() * empties.length)];
+        }
+
+        function checkWin(b, p) {
+            const wins = (boardSize === 3) ? [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]] : 
+                         [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+            return wins.some(c => c.every(i => b[i] === p));
+        }
+
+        function minimax(b, p) {
+            const avail = b.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            if(checkWin(b, "X")) return {score: -10};
+            if(checkWin(b, "O")) return {score: 10};
+            if(avail.length === 0) return {score: 0};
+            const moves = [];
+            for(let i of avail) {
+                let m = {index: i}; b[i] = p;
+                m.score = minimax(b, p === "O" ? "X" : "O").score;
+                b[i] = ""; moves.push(m);
+            }
+            let bestMove;
+            if(p === "O") {
+                let bestScore = -Infinity;
+                moves.forEach((m, i) => { if(m.score > bestScore) { bestScore = m.score; bestMove = i; } });
+            } else {
+                let bestScore = Infinity;
+                moves.forEach((m, i) => { if(m.score < bestScore) { bestScore = m.score; bestMove = i; } });
+            }
+            return moves[bestMove];
+        }
+
+        // --- EVENTS ---
+        document.querySelectorAll('.mode-btn').forEach(b => b.onclick = (e) => { gameMode = e.target.dataset.mode; showView('mode'); });
+        document.querySelectorAll('.size-btn').forEach(b => b.onclick = (e) => { boardSize = parseInt(e.target.dataset.size); if(gameMode === 'VsAI') showView('level'); else { showView('game'); handleGameSetup(); } });
+        document.querySelectorAll('.lv-btn').forEach(b => b.onclick = (e) => { aiLevel = e.target.dataset.level; showView('game'); handleGameSetup(); });
+        document.getElementById('btn-open-shop').onclick = () => showView('shop');
+        document.getElementById('reset-button').onclick = handleGameSetup;
+
+        updateScore();
+        checkExpirations();
+    </script>
+</body>
+</html>
